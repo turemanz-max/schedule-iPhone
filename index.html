@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,6 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root { color-scheme: light only; }
+    html.dark { color-scheme: dark; }
     body {
       font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
@@ -74,54 +77,47 @@
 
   <!-- Top App Bar -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="calendar-days" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h1 id="appHeaderTitle" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">교대근무표 &amp; 뮤직</h1>
-          <p class="text-xs text-slate-500">교대 근무표 · 음력 · 내 음악 플레이어</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <button id="themeToggleBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" aria-label="다크모드 전환">
-          <i data-lucide="moon" class="w-4 h-4"></i>
+    <div class="max-w-6xl mx-auto px-4 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+      <div></div>
+      <div class="flex items-center justify-center gap-2">
+        <button id="themeToggleBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" aria-label="다크모드 전환">
+          <i data-lucide="moon" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="openSettingsBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+        <button id="openSettingsBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
           <span>근무 설정</span>
         </button>
-        <div class="flex items-center gap-1.5 ml-auto">
-          <button id="directInstallBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm">
-            <i data-lucide="download" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-            <span>앱 설치</span>
-          </button>
-          <button id="openInstallShareBtn" type="button" class="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
-            <i data-lucide="share-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-            <span class="hidden sm:inline">공유</span>
-          </button>
-        </div>
+      </div>
+      <div class="flex justify-end">
+        <button id="directInstallBtn" type="button" class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm">
+          <i data-lucide="download" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+          <span>앱 설치</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 pt-5 pb-24 space-y-5">
-    <section class="space-y-5">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-20 space-y-3">
+    <section class="space-y-3">
 
       <!-- Tab 1: Monthly Shift Calendar (Top) -->
       <div id="tabCalendarSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button id="prevMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" aria-label="이전 달">
-              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        <div class="p-2.5 sm:p-3.5 border-b border-slate-100 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+              <button id="prevMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors shrink-0" aria-label="이전 달">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <h2 id="calendarMonthTitle" class="text-sm sm:text-lg font-bold text-slate-900 min-w-[92px] sm:min-w-[115px] text-center whitespace-nowrap">2026년 11월</h2>
+              <button id="nextMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors shrink-0" aria-label="다음 달">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+              <button id="goTodayBtn" type="button" class="ml-0.5 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors shrink-0">오늘</button>
+            </div>
+            <button id="calTodayMiniPill" type="button" class="shrink-0 bg-gradient-to-b from-blue-800 to-slate-950 text-white rounded-xl px-2.5 py-1 flex items-center gap-1.5 shadow-sm border border-blue-500/30 hover:opacity-95 transition-opacity" title="오늘 날짜로 이동">
+              <span id="calTodayMiniDate" class="text-[11px] font-bold text-blue-100 tabular-nums leading-none">12/02</span>
+              <span id="calTodayMiniBadge" class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold bg-zinc-900 text-white border border-white/25 shadow-sm leading-none">야</span>
             </button>
-            <h2 id="calendarMonthTitle" class="text-base sm:text-lg font-bold text-slate-900 min-w-[115px] text-center">2026년 11월</h2>
-            <button id="nextMonthBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" aria-label="다음 달">
-              <i data-lucide="chevron-right" class="w-5 h-5"></i>
-            </button>
-            <button id="goTodayBtn" type="button" class="ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">오늘</button>
           </div>
 
           <!-- Legend -->
@@ -136,7 +132,7 @@
         </div>
 
         <!-- Weekday Headers -->
-        <div class="grid grid-cols-7 text-center text-xs font-semibold text-slate-500 bg-slate-50/80 border-b border-slate-100 py-2">
+        <div class="grid grid-cols-7 text-center text-[11px] sm:text-xs font-semibold text-slate-500 bg-slate-50/80 border-b border-slate-100 py-1.5">
           <div class="text-rose-500">일</div>
           <div>월</div>
           <div>화</div>
@@ -152,11 +148,11 @@
         </div>
 
         <!-- Monthly Summary Footer -->
-        <div id="monthlySummaryBar" class="p-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div id="monthlySummaryBar" class="px-3 py-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-600">
           <!-- Populated by JS -->
         </div>
         <!-- Monthly Memo -->
-        <div class="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+        <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-2">
           <span class="text-xs font-semibold text-slate-500 shrink-0">월별 메모</span>
           <input id="monthlyMemoInput" type="text" placeholder="이번 달 메모를 입력하세요..." class="flex-1 text-xs rounded-lg border border-slate-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <button id="saveMonthlyMemoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition-colors shrink-0">저장</button>
@@ -164,40 +160,16 @@
       </div>
 
       <!-- Current Status Card (Below Calendar on Tab 1) -->
-      <div id="heroStatusCard" class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between gap-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-indigo-200">
-              <span id="liveDateText">2026년 11월 27일 (금)</span>
-              <span>•</span>
-              <span id="activePatternLabel" class="px-2 py-0.5 rounded-full bg-white/10 text-white">주주휴휴야야휴휴</span>
-            </div>
-            <div id="liveClockText" class="text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums mt-1.5">
-              05:03:34
-            </div>
-          </div>
-          <div class="text-right">
-            <span class="text-xs text-slate-300 block mb-1">오늘 내 근무 (<span id="myTeamBadgeLabel">B조</span>)</span>
-            <span id="todayShiftBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-400 text-slate-950 shadow-sm">
-              휴무 (종일 휴무)
-            </span>
-          </div>
-        </div>
-
-        <!-- 2-Day Mini Widget Card -->
-        <div id="twoDayWidget" class="grid grid-cols-2 rounded-2xl overflow-hidden border border-white/15 shadow-inner max-w-xs">
-          <div class="bg-gradient-to-b from-blue-800 to-slate-950 px-4 py-2.5 text-center flex flex-col items-center justify-center gap-1">
-            <div class="text-xs font-bold text-blue-100 leading-tight"><span id="widgetTodayDay">27</span> <span id="widgetTodayDow">금</span></div>
-            <span id="widgetTodayBadge" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold bg-emerald-500 text-slate-950">휴</span>
-          </div>
-          <div class="bg-slate-950 px-4 py-2.5 text-center flex flex-col items-center justify-center gap-1 border-l border-white/10">
-            <div class="text-xs font-bold text-slate-300 leading-tight"><span id="widgetTomorrowDay">28</span> <span id="widgetTomorrowDow">토</span></div>
-            <span id="widgetTomorrowBadge" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold bg-amber-400 text-slate-950">주</span>
-          </div>
+      <div id="heroStatusCard" class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-3 shadow-md flex flex-col justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-300">오늘 내 근무 (<span id="myTeamBadgeLabel">B조</span>)</span>
+          <span id="todayShiftBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-400 text-slate-950 shadow-sm">
+            휴무 (종일 휴무)
+          </span>
         </div>
 
         <!-- Team Quick Switcher -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
           <div class="flex items-center gap-1.5">
             <span class="text-xs text-slate-300 mr-1">내 근무조:</span>
             <div id="teamSelectorGroup" class="inline-flex rounded-lg bg-white/10 p-0.5">
@@ -392,33 +364,22 @@
           </div>
         </div>
 
-        <!-- Lyrics / Subtitles Card -->
-        <div id="lyricsCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
-              <i data-lucide="captions" class="w-4 h-4 text-indigo-600"></i>
-              가사 / 싱크 자막
-            </h3>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button id="autoSyncToggleBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors">자동 싱크 ON</button>
-              <button id="importLyricsBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">자막 파일</button>
-              <button id="editLyricsBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">직접 입력</button>
-              <input id="lyricsFileInput" type="file" accept=".lrc,.srt,.txt,text/*" class="hidden" />
+        <!-- Playlist Card (Moved up directly below player) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="list-music" class="w-4 h-4 text-indigo-600"></i>
+                재생 목록 (<span id="musicPlaylistCount">0</span>곡)
+              </h3>
+              <p class="text-xs text-slate-500">내 휴대폰 음악 파일을 추가하면 저장되어 바로 재생됩니다.</p>
             </div>
+            <button id="clearPlaylistBtn" type="button" class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors">
+              전체 비우기
+            </button>
           </div>
-
-          <!-- Lyrics Display Area -->
-          <div id="lyricsDisplayBox" class="rounded-xl bg-slate-50 border border-slate-100 p-3 h-44 overflow-y-auto space-y-1.5 text-center">
-            <p class="text-xs text-slate-400 pt-14">현재 곡의 자막(.lrc, .srt)이나 가사를 불러오면 재생 시간에 맞춰 표시됩니다.</p>
-          </div>
-
-          <!-- Inline Lyrics Editor (hidden by default) -->
-          <div id="lyricsEditorBox" class="hidden space-y-2">
-            <textarea id="lyricsTextarea" rows="5" placeholder="[00:12.00] 가사를 입력하거나 .lrc/.srt 내용을 붙여넣으세요..." class="w-full text-xs rounded-xl border border-slate-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-900"></textarea>
-            <div class="flex justify-end gap-2">
-              <button id="cancelLyricsEditBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">취소</button>
-              <button id="saveLyricsEditBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">자막 저장</button>
-            </div>
+          <div id="musicPlaylistContainer" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
+            <!-- Populated by JS -->
           </div>
         </div>
 
@@ -469,25 +430,6 @@
               <input type="range" data-band="4" min="-12" max="12" step="1" value="0" class="eq-band-slider w-full accent-indigo-600 cursor-pointer" />
               <span class="text-[10px] font-semibold text-slate-500 block">14kHz</span>
             </div>
-          </div>
-        </div>
-
-        <!-- Playlist Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
-                <i data-lucide="list-music" class="w-4 h-4 text-indigo-600"></i>
-                재생 목록 (<span id="musicPlaylistCount">0</span>곡)
-              </h3>
-              <p class="text-xs text-slate-500">내 휴대폰 음악 파일을 추가하면 저장되어 바로 재생됩니다.</p>
-            </div>
-            <button id="clearPlaylistBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors">
-              전체 비우기
-            </button>
-          </div>
-          <div id="musicPlaylistContainer" class="divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
-            <!-- Populated by JS -->
           </div>
         </div>
         </div>
@@ -969,7 +911,7 @@
         if (state.myTeam >= cfg.teamCount) state.myTeam = 0;
         if (editingTeamIdx >= cfg.teamCount) editingTeamIdx = state.myTeam;
 
-        $('appHeaderTitle').textContent = cfg.title;
+        if ($('appHeaderTitle')) $('appHeaderTitle').textContent = cfg.title;
         $('myTeamBadgeLabel').textContent = TEAM_NAMES[state.myTeam];
 
         const is3x3 = state.shiftMode === '3x3';
@@ -984,46 +926,28 @@
       }
 
       function renderHeroToday(now) {
-        $('liveDateText').textContent = formatKoreanDate(now);
-        $('liveClockText').textContent = [
-          String(now.getHours()).padStart(2, '0'),
-          String(now.getMinutes()).padStart(2, '0'),
-          String(now.getSeconds()).padStart(2, '0')
-        ].join(':');
-        $('activePatternLabel').textContent = state.pattern;
-
         const todayShift = getShiftForTeamOnDate(state.myTeam, now);
         const meta = SHIFT_META[todayShift] || SHIFT_META['휴'];
         const badge = $('todayShiftBadge');
         badge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold shadow-sm ${meta.heroClass}`;
         badge.textContent = `${meta.label} (${getShiftTimeLabel(todayShift)})`;
 
-        const dows = ['일', '월', '화', '수', '목', '금', '토'];
-        const tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        const tmrShift = getShiftForTeamOnDate(state.myTeam, tmr);
-
-        const widgetCircleStyle = (sh) => {
-          if (sh === '주' || sh === '특주') return 'bg-amber-400 text-slate-950';
-          if (sh === '오') return 'bg-teal-500 text-white';
-          if (sh === '야' || sh === '특야') return 'bg-zinc-800 text-white border border-slate-500';
-          if (sh === '휴가') return 'bg-orange-600 text-white';
-          return 'bg-emerald-500 text-slate-950';
-        };
-        const widgetShortText = (sh) => {
-          if (sh === '특주') return '주특';
-          if (sh === '특야') return '야특';
-          return sh;
-        };
-
-        $('widgetTodayDay').textContent = now.getDate();
-        $('widgetTodayDow').textContent = dows[now.getDay()];
-        $('widgetTodayBadge').textContent = widgetShortText(todayShift);
-        $('widgetTodayBadge').className = `w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shadow ${widgetCircleStyle(todayShift)}`;
-
-        $('widgetTomorrowDay').textContent = tmr.getDate();
-        $('widgetTomorrowDow').textContent = dows[tmr.getDay()];
-        $('widgetTomorrowBadge').textContent = widgetShortText(tmrShift);
-        $('widgetTomorrowBadge').className = `w-8 h-8 rounded-full flex items-center justify-center text-xs font-extrabold shadow ${widgetCircleStyle(tmrShift)}`;
+        if ($('calTodayMiniDate') && $('calTodayMiniBadge')) {
+          const mm = String(now.getMonth() + 1).padStart(2, '0');
+          const dd = String(now.getDate()).padStart(2, '0');
+          $('calTodayMiniDate').textContent = `${mm}/${dd}`;
+          const miniShort = (sh) => sh === '특주' ? '주특' : sh === '특야' ? '야특' : sh;
+          const miniStyle = (sh) => {
+            if (sh === '주' || sh === '특주') return 'bg-amber-400 text-slate-950';
+            if (sh === '오') return 'bg-teal-500 text-white';
+            if (sh === '야' || sh === '특야') return 'bg-zinc-900 text-white border border-white/25';
+            if (sh === '휴가') return 'bg-orange-600 text-white';
+            return 'bg-emerald-500 text-slate-950';
+          };
+          const miniText = miniShort(todayShift);
+          $('calTodayMiniBadge').textContent = miniText;
+          $('calTodayMiniBadge').className = `${miniText.length > 1 ? 'px-1.5 h-6 rounded-full' : 'w-6 h-6 rounded-full'} flex items-center justify-center text-[11px] font-extrabold shadow-sm leading-none ${miniStyle(todayShift)}`;
+        }
 
         const teamCount = getTeamCount();
         $('todayAllTeamsSummary').innerHTML = Array.from({ length: teamCount }, (_, t) => {
@@ -1042,13 +966,13 @@
         const todayStr = formatDateISO(new Date());
 
         const renderShiftBadge = (shift) => {
-          if (shift === '주') return '<span class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow-sm">주</span>';
-          if (shift === '오') return '<span class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-teal-600 text-white shadow-sm">오</span>';
-          if (shift === '야') return '<span class="shift-night-circle inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-zinc-800 text-white shadow-sm">야</span>';
-          if (shift === '휴가') return '<span class="inline-flex items-center justify-center px-2.5 h-8 sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-orange-600 text-white shadow-sm">휴가</span>';
-          if (shift === '특주') return '<span class="inline-flex items-center justify-center px-2.5 h-8 sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 shadow-sm">주특</span>';
-          if (shift === '특야') return '<span class="shift-night-circle inline-flex items-center justify-center px-2.5 h-8 sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-zinc-800 text-white shadow-sm">야특</span>';
-          return '<span class="shift-off-text inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-xs sm:text-sm font-extrabold text-rose-600">휴</span>';
+          if (shift === '주') return '<span class="inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-amber-400 text-slate-950 shadow-sm">주</span>';
+          if (shift === '오') return '<span class="inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-teal-600 text-white shadow-sm">오</span>';
+          if (shift === '야') return '<span class="shift-night-circle inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold bg-zinc-800 text-white shadow-sm">야</span>';
+          if (shift === '휴가') return '<span class="inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-orange-600 text-white shadow-sm">휴가</span>';
+          if (shift === '특주') return '<span class="inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-amber-400 text-slate-950 shadow-sm">주특</span>';
+          if (shift === '특야') return '<span class="shift-night-circle inline-flex items-center justify-center px-2 h-[30px] sm:h-9 rounded-full text-[11px] sm:text-xs font-extrabold bg-zinc-800 text-white shadow-sm">야특</span>';
+          return '<span class="shift-off-text inline-flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 text-xs sm:text-sm font-extrabold text-rose-600">휴</span>';
         };
 
         const cells = [];
@@ -1058,9 +982,9 @@
           const dObj = new Date(viewYear, viewMonth - 1, dNum);
           const shift = getShiftForTeamOnDate(state.myTeam, dObj);
           cells.push(`
-            <div class="min-h-[82px] sm:min-h-[92px] p-1 bg-white flex flex-col justify-between opacity-30 select-none">
+            <div class="min-h-[68px] sm:min-h-[84px] p-1 bg-white flex flex-col justify-between opacity-30 select-none">
               <div class="text-[11px] font-semibold text-slate-500 px-0.5">${dNum}</div>
-              <div class="flex justify-center pb-1">${renderShiftBadge(shift)}</div>
+              <div class="flex justify-center pb-1.5">${renderShiftBadge(shift)}</div>
             </div>
           `);
         }
@@ -1084,7 +1008,7 @@
           const dayNumColor = (weekday === 0 || holidayName) ? 'text-rose-600' : weekday === 6 ? 'text-blue-600' : 'text-slate-800';
 
           cells.push(`
-            <button type="button" data-date="${dStr}" class="cal-day-btn text-left min-h-[82px] sm:min-h-[92px] flex flex-col justify-between transition-colors hover:bg-slate-50 focus:outline-none ${isSelected ? 'ring-2 ring-inset ring-blue-500 bg-sky-50/80' : 'bg-white'}">
+            <button type="button" data-date="${dStr}" class="cal-day-btn text-left min-h-[68px] sm:min-h-[84px] flex flex-col justify-between transition-colors hover:bg-slate-50 focus:outline-none ${isSelected ? 'ring-2 ring-inset ring-blue-500 bg-sky-50/80' : 'bg-white'}">
               <div class="w-full ${holidayName ? 'holiday-header-bar bg-rose-100/90 px-1 py-0.5' : 'px-1.5 pt-1'}">
                 <div class="flex items-center justify-between gap-0.5 w-full">
                   <span class="text-[11px] font-bold shrink-0 ${isToday ? (holidayName ? 'w-4 h-4 rounded-full bg-rose-600 text-white flex items-center justify-center' : 'w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center') : dayNumColor}">${day}</span>
@@ -1094,7 +1018,7 @@
                   }
                 </div>
               </div>
-              <div class="w-full flex justify-center pb-2 pt-1">
+              <div class="w-full flex justify-center pb-1.5 pt-1">
                 ${renderShiftBadge(shift)}
               </div>
             </button>
@@ -1110,12 +1034,12 @@
             const holidayName = getHolidayName(dStr);
             const shift = getShiftForTeamOnDate(state.myTeam, dObj);
             cells.push(`
-              <div class="min-h-[82px] sm:min-h-[92px] bg-white flex flex-col justify-between opacity-30 select-none">
+              <div class="min-h-[68px] sm:min-h-[84px] bg-white flex flex-col justify-between opacity-30 select-none">
                 <div class="${holidayName ? 'holiday-header-bar bg-rose-100 px-1 py-0.5' : 'px-1.5 pt-1'} flex items-center justify-between">
                   <span class="text-[11px] font-semibold ${holidayName ? 'text-rose-600' : 'text-slate-500'}">${i}</span>
                   ${holidayName ? `<span class="holiday-header-text text-[9px] font-bold text-rose-600 truncate">${holidayName}</span>` : ''}
                 </div>
-                <div class="flex justify-center pb-2">${renderShiftBadge(shift)}</div>
+                <div class="flex justify-center pb-1.5">${renderShiftBadge(shift)}</div>
               </div>
             `);
           }
@@ -1795,6 +1719,7 @@
       function renderLyricsBox() {
         const box = $('lyricsDisplayBox');
         if (!box) return;
+        if (!box) return;
         if (currentTrackIdx < 0 || !musicTracks[currentTrackIdx]) {
           box.innerHTML = '<p class="text-xs text-slate-400 pt-14">곡을 선택한 뒤 자막(.lrc, .srt)이나 가사를 불러오세요.</p>';
           return;
@@ -1843,76 +1768,10 @@
 
       function loadCurrentTrackLyrics() {
         activeLyricIdx = -1;
-        const tr = (currentTrackIdx >= 0 && musicTracks[currentTrackIdx]) ? musicTracks[currentTrackIdx] : null;
-        parsedLyrics = tr && tr.lyrics ? parseLyricsText(tr.lyrics) : [];
-        $('lyricsEditorBox').classList.add('hidden');
-        renderLyricsBox();
+        parsedLyrics = [];
       }
 
-      $('lyricsDisplayBox').addEventListener('click', (e) => {
-        const el = e.target.closest('.lyric-line');
-        if (!el) return;
-        const item = parsedLyrics[Number(el.dataset.lyricIdx)];
-        if (item && item.time !== null && playerAudio.src) {
-          playerAudio.currentTime = item.time;
-          if (!isPlaying) playCurrentOrFirst();
-        }
-      });
 
-      $('importLyricsBtn').addEventListener('click', () => {
-        if (currentTrackIdx < 0 || !musicTracks[currentTrackIdx]) {
-          showToast('먼저 재생할 음악을 선택해 주세요.');
-          return;
-        }
-        $('lyricsFileInput').click();
-      });
-
-      $('lyricsFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file || currentTrackIdx < 0 || !musicTracks[currentTrackIdx]) return;
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          const text = String(ev.target.result || '');
-          const tr = musicTracks[currentTrackIdx];
-          tr.lyrics = text;
-          await saveMusicTrackToDB(tr);
-          loadCurrentTrackLyrics();
-          showToast(`"${file.name}" 자막이 적용되었습니다.`);
-        };
-        reader.readAsText(file, 'utf-8');
-        e.target.value = '';
-      });
-
-      $('editLyricsBtn').addEventListener('click', () => {
-        if (currentTrackIdx < 0 || !musicTracks[currentTrackIdx]) {
-          showToast('먼저 재생할 음악을 선택해 주세요.');
-          return;
-        }
-        $('lyricsTextarea').value = musicTracks[currentTrackIdx].lyrics || '';
-        $('lyricsEditorBox').classList.toggle('hidden');
-      });
-
-      $('cancelLyricsEditBtn').addEventListener('click', () => {
-        $('lyricsEditorBox').classList.add('hidden');
-      });
-
-      $('autoSyncToggleBtn').addEventListener('click', () => {
-        autoSyncEnabled = !autoSyncEnabled;
-        $('autoSyncToggleBtn').textContent = autoSyncEnabled ? '자동 싱크 ON' : '자동 싱크 OFF';
-        $('autoSyncToggleBtn').className = autoSyncEnabled
-          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors'
-          : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition-colors';
-        showToast(autoSyncEnabled ? '일반 가사도 곡 길이에 맞춰 자동 스크롤됩니다.' : '타임스탬프 자막만 자동 스크롤합니다.');
-      });
-
-      $('saveLyricsEditBtn').addEventListener('click', async () => {
-        if (currentTrackIdx < 0 || !musicTracks[currentTrackIdx]) return;
-        const tr = musicTracks[currentTrackIdx];
-        tr.lyrics = $('lyricsTextarea').value;
-        await saveMusicTrackToDB(tr);
-        loadCurrentTrackLyrics();
-        showToast('자막/가사가 저장되었습니다.');
-      });
 
       // ================= YOUTUBE PLAYER =================
       const YT_KEY = 'shift4x2_yt_list';
@@ -2219,6 +2078,9 @@
         renderCalendar();
       });
 
+      if ($('calTodayMiniPill')) {
+        $('calTodayMiniPill').addEventListener('click', () => $('goTodayBtn').click());
+      }
       $('goTodayBtn').addEventListener('click', () => {
         const today = new Date();
         viewYear = today.getFullYear();
@@ -2479,10 +2341,6 @@
       $('directInstallBtn').addEventListener('click', triggerAppInstall);
       $('modalInstallBtn').addEventListener('click', triggerAppInstall);
 
-      $('openInstallShareBtn').addEventListener('click', () => {
-        $('installShareModal').classList.remove('hidden');
-        $('installShareModal').classList.add('flex');
-      });
       $('closeInstallShareBtn').addEventListener('click', () => {
         $('installShareModal').classList.add('hidden');
         $('installShareModal').classList.remove('flex');
@@ -2531,8 +2389,8 @@
       }
 
       function initTheme() {
-        let pref = 'auto';
-        try { pref = localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) {}
+        let pref = 'light';
+        try { pref = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
         applyTheme(pref);
         try {
           const mq = window.matchMedia('(prefers-color-scheme: dark)');
