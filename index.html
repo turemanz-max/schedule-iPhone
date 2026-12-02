@@ -365,6 +365,23 @@
     </div>
   </nav>
 
+  <!-- Rename Track Modal -->
+  <div id="renameTrackModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="renameTrackTitle" class="text-sm font-bold text-slate-900">곡 이름 변경</h3>
+        <button id="closeRenameTrackBtn" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input id="renameTrackInput" type="text" placeholder="표시할 곡 이름을 입력하세요" class="w-full text-xs sm:text-sm rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-slate-900" />
+      <div class="flex justify-end gap-2">
+        <button id="cancelRenameTrackBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">취소</button>
+        <button id="saveRenameTrackBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Music Add Choice Modal -->
   <div id="musicAddChoiceModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full shadow-xl border border-slate-200 overflow-hidden p-4 space-y-3">
@@ -1821,6 +1838,48 @@
       let isMusicReorderMode = false;
       let reorderSelectedIds = new Set();
 
+      let renamingTrackId = null;
+      function openRenameTrackModal(id) {
+        const trk = musicTracks.find((t) => t.id === id);
+        if (!trk) return;
+        renamingTrackId = id;
+        $('renameTrackInput').value = trk.name || '';
+        $('renameTrackModal').classList.remove('hidden');
+        $('renameTrackModal').classList.add('flex');
+        setTimeout(() => { $('renameTrackInput').focus(); $('renameTrackInput').select(); }, 50);
+      }
+      function closeRenameTrackModal() {
+        renamingTrackId = null;
+        $('renameTrackModal').classList.add('hidden');
+        $('renameTrackModal').classList.remove('flex');
+      }
+      async function saveRenamedTrack() {
+        const newName = ($('renameTrackInput').value || '').trim();
+        if (!newName || !renamingTrackId) return;
+        const idx = musicTracks.findIndex((t) => t.id === renamingTrackId);
+        if (idx === -1) { closeRenameTrackModal(); return; }
+        musicTracks[idx].name = newName;
+        await saveMusicTrackToDB(musicTracks[idx]);
+        if (idx === currentTrackIdx) {
+          $('musicNowTitle').textContent = newName;
+          if ('mediaSession' in navigator) {
+            try { navigator.mediaSession.metadata = new MediaMetadata({ title: newName, artist: '교대근무표 뮤직' }); } catch (e) {}
+          }
+        }
+        closeRenameTrackModal();
+        renderPlaylist();
+        showToast(currentLang === 'en' ? 'Track name updated.' : currentLang === 'ja' ? '曲名を変更しました。' : '곡 이름이 변경되었습니다.');
+      }
+      $('closeRenameTrackBtn').addEventListener('click', closeRenameTrackModal);
+      $('cancelRenameTrackBtn').addEventListener('click', closeRenameTrackModal);
+      $('saveRenameTrackBtn').addEventListener('click', saveRenamedTrack);
+      $('renameTrackInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); saveRenamedTrack(); }
+      });
+      $('renameTrackModal').addEventListener('click', (e) => {
+        if (e.target === $('renameTrackModal')) closeRenameTrackModal();
+      });
+
       function toggleMusicReorderMode(forceVal) {
         isMusicReorderMode = typeof forceVal === 'boolean' ? forceVal : !isMusicReorderMode;
         if (!isMusicReorderMode) reorderSelectedIds.clear();
@@ -1904,7 +1963,11 @@
                 <button type="button" data-del-id="${trk.id}" class="del-track-btn p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-100 shrink-0" aria-label="곡 삭제">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
-              ` : ''}
+              ` : `
+                <button type="button" data-rename-id="${trk.id}" class="rename-track-btn p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 shrink-0" aria-label="이름 변경">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              `}
             </div>
           `;
         }).join('');
@@ -2065,6 +2128,12 @@
       });
 
       $('musicPlaylistContainer').addEventListener('click', async (e) => {
+        const renameBtn = e.target.closest('.rename-track-btn');
+        if (renameBtn) {
+          e.stopPropagation();
+          openRenameTrackModal(renameBtn.dataset.renameId);
+          return;
+        }
         const playBtn = e.target.closest('.play-track-btn');
         if (playBtn) {
           const idx = Number(playBtn.dataset.playIdx);
@@ -2845,6 +2914,10 @@
         if ($('musicReorderModeTxt')) $('musicReorderModeTxt').textContent = currentLang === 'en' ? 'Reorder' : currentLang === 'ja' ? '並替' : '순서 이동';
         if ($('musicReorderHintTxt')) $('musicReorderHintTxt').innerHTML = (currentLang === 'en' ? 'Select tracks (multi), then tap ▲▼/TOP.' : currentLang === 'ja' ? '曲を選択(複数可)して ▲▼・TOP を押してください。' : '이동할 곡을 선택(다중 가능) 후 ▲▼·TOP을 누르세요.') + ` (<span id="reorderSelCount">${reorderSelectedIds.size}</span>)`;
         if ($('doneReorderModeBtn')) $('doneReorderModeBtn').textContent = currentLang === 'en' ? 'Done' : currentLang === 'ja' ? '完了' : '완료';
+        if ($('renameTrackTitle')) $('renameTrackTitle').textContent = currentLang === 'en' ? 'Rename Track' : currentLang === 'ja' ? '曲名の変更' : '곡 이름 변경';
+        if ($('renameTrackInput')) $('renameTrackInput').placeholder = currentLang === 'en' ? 'Enter display name' : currentLang === 'ja' ? '表示する曲名を入力' : '표시할 곡 이름을 입력하세요';
+        if ($('cancelRenameTrackBtn')) $('cancelRenameTrackBtn').textContent = currentLang === 'en' ? 'Cancel' : currentLang === 'ja' ? 'キャンセル' : '취소';
+        if ($('saveRenameTrackBtn')) $('saveRenameTrackBtn').textContent = tr('save');
         updateRepeatBtnUI();
 
         document.querySelectorAll('.lang-opt-btn').forEach((b) => {
