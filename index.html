@@ -292,6 +292,15 @@
             </button>
           </div>
 
+          <!-- Bluetooth Auto-Play Toggle (Android Native Bridge) -->
+          <div id="btAutoPlayRow" class="hidden flex items-center justify-between gap-2 pt-1.5 border-t border-white/10 text-[11px] text-indigo-200">
+            <label for="btAutoPlayChk" class="flex items-center gap-1.5 cursor-pointer font-semibold">
+              <span>🚗</span>
+              <span id="btAutoPlayLbl">자동차 블루투스 연결 시 자동 재생</span>
+            </label>
+            <input id="btAutoPlayChk" type="checkbox" checked class="w-4 h-4 accent-emerald-400 cursor-pointer" />
+          </div>
+
           <!-- Volume Slider -->
           <div class="flex items-center gap-2 pt-1.5 border-t border-white/10">
             <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-300 shrink-0"></i>
@@ -396,9 +405,9 @@
           <i data-lucide="file-audio" class="w-4 h-4"></i>
           <span id="pickMusicFilesOptTxt">음악 파일 선택 (여러 곡)</span>
         </button>
-        <button id="pickMusicFolderOptBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
-          <i data-lucide="folder-open" class="w-4 h-4"></i>
-          <span id="pickMusicFolderOptTxt">폴더 선택 (폴더 통째로)</span>
+        <button id="pickMusicAutoScanOptBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="radar" class="w-4 h-4"></i>
+          <span id="pickMusicAutoScanOptTxt">자동 스캔 (내 폰 음악)</span>
         </button>
       </div>
     </div>
@@ -1642,6 +1651,7 @@
         loadCurrentTrackLyrics();
         applySavedMusicOrder();
           saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
       }
 
@@ -1720,26 +1730,45 @@
         if (idx < 0 || idx >= musicTracks.length) return;
         const track = musicTracks[idx];
         currentTrackIdx = idx;
-        if (currentAudioUrl) {
-          try { URL.revokeObjectURL(currentAudioUrl); } catch (e) {}
+        if (track.androidUri && hasAndroidBridge() && window.ShiftAndroid.playUri) {
+          try { playerAudio.pause(); } catch (e) {}
+          try {
+            window.ShiftAndroid.playUri(track.androidUri, track.name, idx);
+            isPlaying = true;
+            updatePlayPauseUI();
+          } catch (e) {
+            isPlaying = false;
+            updatePlayPauseUI();
+          }
+        } else if (track.blob) {
+          if (hasAndroidBridge() && window.ShiftAndroid.pauseNative) {
+            try { window.ShiftAndroid.pauseNative(); } catch (e) {}
+          }
+          if (currentAudioUrl) {
+            try { URL.revokeObjectURL(currentAudioUrl); } catch (e) {}
+          }
+          currentAudioUrl = URL.createObjectURL(track.blob);
+          playerAudio.src = currentAudioUrl;
+          initAudioEQ();
+          playerAudio.play().then(() => {
+            isPlaying = true;
+            updatePlayPauseUI();
+            updateMediaSession(track.name);
+            drawVisualizer();
+          }).catch(() => {
+            isPlaying = false;
+            updatePlayPauseUI();
+            showToast('재생을 시작하려면 재생 버튼을 한 번 더 눌러주세요.');
+          });
+        } else {
+          showToast('안드로이드 앱에서 재생할 수 있는 곡입니다.');
+          return;
         }
-        currentAudioUrl = URL.createObjectURL(track.blob);
-        playerAudio.src = currentAudioUrl;
-        initAudioEQ();
-        playerAudio.play().then(() => {
-          isPlaying = true;
-          updatePlayPauseUI();
-          updateMediaSession(track.name);
-          drawVisualizer();
-        }).catch(() => {
-          isPlaying = false;
-          updatePlayPauseUI();
-          showToast('재생을 시작하려면 재생 버튼을 한 번 더 눌러주세요.');
-        });
         $('musicNowTitle').textContent = track.name;
         $('musicNowMeta').textContent = `${idx + 1} / ${musicTracks.length}곡 재생 중`;
         loadCurrentTrackLyrics();
         saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
       }
 
@@ -1751,8 +1780,17 @@
         if (currentTrackIdx < 0 || currentTrackIdx >= musicTracks.length) {
           playTrackAt(0);
         } else {
+          const curTr = musicTracks[currentTrackIdx];
+          if (curTr && curTr.androidUri && hasAndroidBridge() && window.ShiftAndroid.resumeNative) {
+            try {
+              window.ShiftAndroid.resumeNative();
+              isPlaying = true;
+              updatePlayPauseUI();
+            } catch (e) {}
+            return;
+          }
           initAudioEQ();
-        playerAudio.play().then(() => {
+          playerAudio.play().then(() => {
             isPlaying = true;
             updatePlayPauseUI();
           }).catch(() => {});
@@ -1761,6 +1799,9 @@
 
       function pauseMusic() {
         playerAudio.pause();
+        if (hasAndroidBridge() && window.ShiftAndroid.pauseNative) {
+          try { window.ShiftAndroid.pauseNative(); } catch (e) {}
+        }
         isPlaying = false;
         updatePlayPauseUI();
         drawVisualizer();
@@ -1832,6 +1873,7 @@
             : 'shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-colors';
         }
         saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
       }
 
@@ -1922,6 +1964,7 @@
         }
         if (playingId) currentTrackIdx = musicTracks.findIndex((t) => t.id === playingId);
         saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
       }
 
@@ -2012,10 +2055,76 @@
         $('musicAddChoiceModal').classList.remove('flex');
         $('musicFileInput').click();
       });
-      $('pickMusicFolderOptBtn').addEventListener('click', () => {
+      function hasAndroidBridge() {
+        return typeof window.ShiftAndroid !== 'undefined' && window.ShiftAndroid !== null;
+      }
+
+      function syncPlaylistToAndroid() {
+        if (!hasAndroidBridge() || !window.ShiftAndroid.syncPlaylist) return;
+        try {
+          const payload = musicTracks
+            .filter((t) => t.androidUri)
+            .map((t) => ({ id: t.id, name: t.name, uri: t.androidUri, size: t.size || 0 }));
+          window.ShiftAndroid.syncPlaylist(JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      if (hasAndroidBridge()) {
+        if ($('btAutoPlayRow')) {
+          $('btAutoPlayRow').classList.remove('hidden');
+          $('btAutoPlayRow').classList.add('flex');
+        }
+        if ($('btAutoPlayChk') && window.ShiftAndroid.getBtAutoPlay) {
+          try { $('btAutoPlayChk').checked = Boolean(window.ShiftAndroid.getBtAutoPlay()); } catch (e) {}
+        }
+      }
+      if ($('btAutoPlayChk')) {
+        $('btAutoPlayChk').addEventListener('change', (e) => {
+          if (hasAndroidBridge() && window.ShiftAndroid.setBtAutoPlay) {
+            try { window.ShiftAndroid.setBtAutoPlay(Boolean(e.target.checked)); } catch (err) {}
+          }
+        });
+      }
+
+      $('pickMusicAutoScanOptBtn').addEventListener('click', async () => {
         $('musicAddChoiceModal').classList.add('hidden');
         $('musicAddChoiceModal').classList.remove('flex');
-        $('musicFolderInput').click();
+        if (hasAndroidBridge() && window.ShiftAndroid.scanDeviceMusic) {
+          try {
+            const raw = window.ShiftAndroid.scanDeviceMusic();
+            const scanned = JSON.parse(raw || '[]');
+            if (!Array.isArray(scanned) || scanned.length === 0) {
+              showToast(currentLang === 'en' ? 'No music files found.' : currentLang === 'ja' ? '音楽ファイルが見つかりません。' : '스캔된 음악 파일이 없습니다. (권한을 확인해 주세요)');
+              return;
+            }
+            const existingUris = new Set(musicTracks.map((t) => t.androidUri).filter(Boolean));
+            let added = 0;
+            for (const item of scanned) {
+              if (!item.uri || existingUris.has(item.uri)) continue;
+              const trk = {
+                id: 'and_' + item.id,
+                name: item.title || 'Unknown',
+                size: Number(item.size) || 0,
+                type: 'audio/mpeg',
+                androidUri: item.uri,
+                blob: null,
+                lyrics: ''
+              };
+              await saveMusicTrackToDB(trk);
+              musicTracks.push(trk);
+              existingUris.add(item.uri);
+              added++;
+            }
+            saveMusicOrder();
+            syncPlaylistToAndroid();
+            renderPlaylist();
+            showToast(currentLang === 'en' ? `Added ${added} tracks.` : currentLang === 'ja' ? `${added}曲を追加しました。` : `폰에서 ${added}곡을 자동 불러왔습니다.`);
+          } catch (e) {
+            showToast('자동 스캔 중 오류가 발생했습니다.');
+          }
+        } else {
+          showToast(currentLang === 'en' ? 'Auto scan works in the installed Android APK.' : currentLang === 'ja' ? '自動スキャンはAndroidアプリで利用できます。' : '자동 스캔은 안드로이드 APK 앱에서 지원됩니다. 웹에서는 음악 파일 선택을 이용해 주세요.');
+        }
       });
       if ($('musicFolderInput')) {
         $('musicFolderInput').addEventListener('change', async (e) => {
@@ -2083,6 +2192,7 @@
 
         loadCurrentTrackLyrics();
         saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
         if (audioFiles.length > 0) {
           showToast(`${audioFiles.length}곡 추가${autoMatchedCount > 0 ? ` (자막 ${autoMatchedCount}곡 자동 연결!)` : ''}`);
@@ -2165,6 +2275,7 @@
             currentTrackIdx -= 1;
           }
           saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
           showToast('곡이 삭제되었습니다.');
         }
@@ -2205,6 +2316,7 @@
           }
           selectedDeleteIds.clear();
           saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
           showToast(currentLang === 'en' ? 'Selected tracks deleted.' : currentLang === 'ja' ? '選択した曲を削除しました。' : '선택한 곡을 삭제했습니다.');
         });
@@ -2904,7 +3016,8 @@
         if (addSpan) addSpan.textContent = tr('addMusic');
         if ($('musicAddChoiceTitle')) $('musicAddChoiceTitle').textContent = currentLang === 'en' ? 'Add Music' : currentLang === 'ja' ? '音楽の追加方法' : '음악 추가 방식 선택';
         if ($('pickMusicFilesOptTxt')) $('pickMusicFilesOptTxt').textContent = currentLang === 'en' ? 'Select Audio Files' : currentLang === 'ja' ? '音楽ファイルを選択 (複数可)' : '음악 파일 선택 (여러 곡)';
-        if ($('pickMusicFolderOptTxt')) $('pickMusicFolderOptTxt').textContent = currentLang === 'en' ? 'Select Folder (All Audio)' : currentLang === 'ja' ? 'フォルダごと追加' : '폴더 선택 (폴더 통째로)';
+        if ($('pickMusicAutoScanOptTxt')) $('pickMusicAutoScanOptTxt').textContent = currentLang === 'en' ? 'Auto Scan (Device Music)' : currentLang === 'ja' ? '自動スキャン (端末の音楽)' : '자동 스캔 (내 폰 음악)';
+        if ($('btAutoPlayLbl')) $('btAutoPlayLbl').textContent = currentLang === 'en' ? 'Auto-play on Car Bluetooth' : currentLang === 'ja' ? '車Bluetooth接続時に自動再生' : '자동차 블루투스 연결 시 자동 재생';
         if ($('musicDeleteModeBtnTxt')) $('musicDeleteModeBtnTxt').textContent = currentLang === 'en' ? 'Delete' : currentLang === 'ja' ? '曲を削除' : '음악 삭제';
         if ($('musicDeleteHintTxt')) $('musicDeleteHintTxt').textContent = currentLang === 'en' ? 'Select tracks or tap trash icon.' : currentLang === 'ja' ? '削除する曲を選択するかゴミ箱をタップ' : '삭제할 곡을 선택하거나 휴지통을 누르세요.';
         if ($('deleteSelectedTracksBtn')) $('deleteSelectedTracksBtn').textContent = currentLang === 'en' ? 'Delete Selected' : currentLang === 'ja' ? '選択削除' : '선택 삭제';
@@ -3000,6 +3113,7 @@
         applyI18n();
         renderAll();
         saveMusicOrder();
+        syncPlaylistToAndroid();
         renderPlaylist();
       }
 
