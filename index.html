@@ -2304,8 +2304,8 @@
                 const posMs = Number(st.positionMs) || 0;
                 if (nativeDurationMs > 0) {
                   $('musicSeekBar').value = String(Math.min(100, Math.round((posMs / nativeDurationMs) * 100)));
-                  $('musicCurrentTime').textContent = formatSec(posMs / 1000);
-                  $('musicTotalTime').textContent = formatSec(nativeDurationMs / 1000);
+                  $('musicCurrentTime').textContent = formatTrackSec(posMs / 1000);
+                  $('musicTotalTime').textContent = formatTrackSec(nativeDurationMs / 1000);
                 }
                 if (changed) {
                   $('musicNowTitle').textContent = curTr.name;
