@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="color-scheme" content="light" />
+  <meta id="metaColorScheme" name="color-scheme" content="only light" />
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2319,9 +2319,15 @@
         else isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
         document.documentElement.classList.toggle('dark', isDark);
+        const metaCs = $('metaColorScheme');
+        if (metaCs) metaCs.setAttribute('content', isDark ? 'dark' : 'only light');
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'only light';
         const btn = $('themeToggleBtn');
         if (btn) {
-          btn.innerHTML = isDark ? '<i data-lucide="sun" class="w-4 h-4 text-amber-400"></i>' : '<i data-lucide="moon" class="w-4 h-4"></i>';
+          const lbl = isDark
+            ? (currentLang === 'en' ? 'Light' : currentLang === 'ja' ? 'ライト' : currentLang === 'zh' ? '浅色' : '라이트')
+            : (currentLang === 'en' ? 'Dark' : currentLang === 'ja' ? 'ダーク' : currentLang === 'zh' ? '深色' : '다크');
+          btn.innerHTML = (isDark ? '<i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>' : '<i data-lucide="moon" class="w-3.5 h-3.5"></i>') + `<span>${lbl}</span>`;
           if (window.lucide) lucide.createIcons();
         }
       }
